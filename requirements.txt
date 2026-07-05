@@ -1,0 +1,39 @@
+# Web 框架
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+python-multipart==0.0.12
+
+# 数据库
+sqlalchemy[pymysql]==2.0.35
+aiomysql==0.2.0
+pymysql==1.1.1
+
+# 向量数据库
+qdrant-client==1.11.0
+
+# 认证
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# 数据验证
+pydantic==2.9.2
+pydantic-settings==2.5.2
+
+# LLM / RAG
+langchain==0.3.7
+langchain-openai==0.2.8
+langchain-community==0.3.7
+langchain-core==0.3.23
+
+# 文档处理
+pypdf==5.1.0
+python-docx==1.1.2
+beautifulsoup4==4.12.3
+html2text==2024.2.26
+
+# 工具
+tenacity==9.0.0
+tiktoken==0.8.0
+
+# 开发
+ruff==0.6.9
