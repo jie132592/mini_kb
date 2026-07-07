@@ -54,6 +54,24 @@ const routes: RouteRecordRaw[] = [
         name: 'Role',
         component: () => import('../views/RoleList.vue'),
         meta: { title: '角色权限', requiresAuth: true }
+      },
+      {
+        path: '/workflow',
+        name: 'Workflow',
+        component: () => import('../views/WorkflowList.vue'),
+        meta: { title: '工作流', requiresAuth: true }
+      },
+      {
+        path: '/workflow/new',
+        name: 'WorkflowNew',
+        component: () => import('../views/WorkflowEditor.vue'),
+        meta: { title: '新建工作流', requiresAuth: true }
+      },
+      {
+        path: '/workflow/:id',
+        name: 'WorkflowEdit',
+        component: () => import('../views/WorkflowEditor.vue'),
+        meta: { title: '编辑工作流', requiresAuth: true }
       }
     ]
   }

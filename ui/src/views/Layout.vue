@@ -36,6 +36,10 @@
           <el-icon><Setting /></el-icon>
           <span>租户管理</span>
         </el-menu-item>
+        <el-menu-item index="/workflow">
+          <el-icon><Connection /></el-icon>
+          <span>工作流</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
