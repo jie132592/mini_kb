@@ -43,10 +43,10 @@ class LLMModel:
 
     @classmethod
     def chat_stream(cls, messages: List[dict]):
-        """流式对话"""
+        """流式对话，返回生成器"""
         model = cls.get_model(streaming=True)
         if model is None:
-            return
+            return None, None
 
         try:
             from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
@@ -59,12 +59,20 @@ class LLMModel:
                 elif msg["role"] == "assistant":
                     langchain_messages.append(AIMessage(content=msg["content"]))
 
-            for chunk in model.stream(langchain_messages):
-                if chunk.content:
-                    yield chunk.content
+            def generate():
+                try:
+                    for chunk in model.stream(langchain_messages):
+                        content = chunk.content if hasattr(chunk, 'content') else str(chunk)
+                        if content:
+                            yield content
+                except Exception as e:
+                    print(f"Chat stream failed: {e}")
+                    yield "抱歉，AI 服务暂时不可用。"
+
+            return generate(), None
         except Exception as e:
             print(f"Chat stream failed: {e}")
-            yield "抱歉，AI 服务暂时不可用。"
+            return None, None
 
     @classmethod
     def chat(cls, messages: List[dict]) -> Tuple[Optional[str], Optional[dict]]:

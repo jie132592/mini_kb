@@ -65,5 +65,6 @@ def init_db():
     """初始化数据库（创建所有表）"""
     # 导入所有模型以确保它们被注册
     from app.models import tenant, user, knowledge, chat
+    from app.workflow.models import WorkflowApplication, WorkflowChatSession, WorkflowChatMessage
 
     Base.metadata.create_all(bind=engine)

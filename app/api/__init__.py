@@ -4,6 +4,7 @@ API 路由
 from fastapi import APIRouter
 
 from app.api import auth, tenant, department, knowledge, document, chat
+from app.workflow.api import router as workflow_router
 
 api_router = APIRouter()
 
@@ -24,3 +25,6 @@ api_router.include_router(document.router, prefix="/documents", tags=["文档管
 
 # 对话路由
 api_router.include_router(chat.router, prefix="/chat", tags=["对话"])
+
+# 工作流路由
+api_router.include_router(workflow_router, prefix="/workflow", tags=["工作流"])
