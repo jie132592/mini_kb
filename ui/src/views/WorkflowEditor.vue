@@ -243,6 +243,278 @@
               </el-form-item>
             </template>
 
+            <!-- data-fetch 节点 -->
+            <template v-if="selectedNode.type === 'data-fetch'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="数据源类型">
+                <el-select v-model="selectedNode.properties.node_data.fetch_config.source_type" style="width: 100%">
+                  <el-option label="从上下文获取" value="context" />
+                  <el-option label="HTTP API" value="api" />
+                  <el-option label="数据库" value="db" />
+                  <el-option label="文件" value="file" />
+                </el-select>
+              </el-form-item>
+
+              <!-- 上下文数据源 -->
+              <template v-if="selectedNode.properties.node_data.fetch_config.source_type === 'context'">
+                <el-form-item label="数据键名">
+                  <el-input v-model="selectedNode.properties.node_data.fetch_config.source_config.source_key" placeholder="如：raw_data" />
+                </el-form-item>
+              </template>
+
+              <!-- API 数据源 -->
+              <template v-if="selectedNode.properties.node_data.fetch_config.source_type === 'api'">
+                <el-form-item label="URL">
+                  <el-input v-model="selectedNode.properties.node_data.fetch_config.source_config.url" placeholder="https://api.example.com/data" />
+                </el-form-item>
+                <el-form-item label="方法">
+                  <el-select v-model="selectedNode.properties.node_data.fetch_config.source_config.method" style="width: 100%">
+                    <el-option label="GET" value="GET" />
+                    <el-option label="POST" value="POST" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="请求头 (JSON)">
+                  <el-input
+                    v-model="selectedNode.properties.node_data.fetch_config.source_config.headers"
+                    type="textarea"
+                    :rows="2"
+                    placeholder='{"Authorization": "Bearer xxx"}'
+                  />
+                </el-form-item>
+                <el-form-item label="超时(秒)">
+                  <el-input-number v-model="selectedNode.properties.node_data.fetch_config.source_config.timeout" :min="5" :max="120" />
+                </el-form-item>
+              </template>
+
+              <!-- 文件数据源 -->
+              <template v-if="selectedNode.properties.node_data.fetch_config.source_type === 'file'">
+                <el-form-item label="文件路径">
+                  <el-input v-model="selectedNode.properties.node_data.fetch_config.source_config.file_path" placeholder="/path/to/file.json" />
+                </el-form-item>
+                <el-form-item label="文件类型">
+                  <el-select v-model="selectedNode.properties.node_data.fetch_config.source_config.file_type" style="width: 100%">
+                    <el-option label="JSON" value="json" />
+                    <el-option label="CSV" value="csv" />
+                    <el-option label="TXT" value="txt" />
+                  </el-select>
+                </el-form-item>
+              </template>
+
+              <el-form-item label="输出字段名">
+                <el-input v-model="selectedNode.properties.node_data.fetch_config.output_field" placeholder="fetched_data" />
+              </el-form-item>
+            </template>
+
+            <!-- data-clean 节点 -->
+            <template v-if="selectedNode.type === 'data-clean'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="输入字段">
+                <el-input v-model="selectedNode.properties.node_data.clean_config.input_field" placeholder="fetched_data" />
+              </el-form-item>
+              <el-form-item label="输出字段">
+                <el-input v-model="selectedNode.properties.node_data.clean_config.output_field" placeholder="cleaned_data" />
+              </el-form-item>
+
+              <el-form-item label="清洗操作">
+                <div class="operations-list">
+                  <div v-for="(op, index) in selectedNode.properties.node_data.clean_config.operations" :key="index" class="op-item">
+                    <el-select v-model="op.type" placeholder="操作类型" style="width: 130px" @change="onCleanOpTypeChange(op)">
+                      <el-option label="去重" value="dedup" />
+                      <el-option label="过滤空值" value="filter_empty" />
+                      <el-option label="格式化字段" value="format_field" />
+                      <el-option label="移除字段" value="remove_field" />
+                      <el-option label="重命名字段" value="rename_field" />
+                      <el-option label="条件过滤" value="filter_condition" />
+                      <el-option label="正则替换" value="regex_replace" />
+                    </el-select>
+
+                    <!-- 去重配置 -->
+                    <template v-if="op.type === 'dedup'">
+                      <el-input v-model="op.config.key_fields_str" placeholder="去重字段，逗号分隔" style="width: 150px" @blur="op.config.key_fields = op.config.key_fields_str?.split(',').filter(f => f.trim())" />
+                    </template>
+
+                    <!-- 格式化配置 -->
+                    <template v-if="op.type === 'format_field'">
+                      <el-input v-model="op.config.field" placeholder="字段名" style="width: 100px" />
+                      <el-select v-model="op.config.format_type" style="width: 100px">
+                        <el-option label="去空格" value="trim" />
+                        <el-option label="小写" value="lower" />
+                        <el-option label="大写" value="upper" />
+                        <el-option label="首字母大写" value="capitalize" />
+                      </el-select>
+                    </template>
+
+                    <!-- 移除字段配置 -->
+                    <template v-if="op.type === 'remove_field'">
+                      <el-input v-model="op.config.fields_str" placeholder="字段名，逗号分隔" style="width: 150px" @blur="op.config.fields = op.config.fields_str?.split(',').filter(f => f.trim())" />
+                    </template>
+
+                    <!-- 重命名配置 -->
+                    <template v-if="op.type === 'rename_field'">
+                      <el-input v-model="op.config.mapping_str" placeholder="旧字段:新字段" style="width: 150px" @blur="parseRenameMapping(op.config)" />
+                    </template>
+
+                    <!-- 条件过滤配置 -->
+                    <template v-if="op.type === 'filter_condition'">
+                      <el-input v-model="op.config.field" placeholder="字段" style="width: 80px" />
+                      <el-select v-model="op.config.operator" style="width: 80px">
+                        <el-option label="等于" value="eq" />
+                        <el-option label="不等于" value="ne" />
+                        <el-option label="包含" value="contains" />
+                      </el-select>
+                      <el-input v-model="op.config.value" placeholder="值" style="width: 100px" />
+                    </template>
+
+                    <!-- 正则替换配置 -->
+                    <template v-if="op.type === 'regex_replace'">
+                      <el-input v-model="op.config.field" placeholder="字段" style="width: 80px" />
+                      <el-input v-model="op.config.pattern" placeholder="正则" style="width: 100px" />
+                      <el-input v-model="op.config.replacement" placeholder="替换" style="width: 80px" />
+                    </template>
+
+                    <el-button type="danger" size="small" link @click="removeCleanOp(index)">×</el-button>
+                  </div>
+                  <el-button size="small" @click="addCleanOp">+ 添加操作</el-button>
+                </div>
+              </el-form-item>
+            </template>
+
+            <!-- data-validate 节点 -->
+            <template v-if="selectedNode.type === 'data-validate'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="输入字段">
+                <el-input v-model="selectedNode.properties.node_data.validate_config.input_field" placeholder="cleaned_data" />
+              </el-form-item>
+              <el-form-item label="输出字段">
+                <el-input v-model="selectedNode.properties.node_data.validate_config.output_field" placeholder="valid_data" />
+              </el-form-item>
+              <el-form-item label="严格模式">
+                <el-switch v-model="selectedNode.properties.node_data.validate_config.strict_mode" />
+                <span style="margin-left: 10px; color: #999">开启后，有失败数据则不输出</span>
+              </el-form-item>
+
+              <el-form-item label="校验规则">
+                <div class="rules-list">
+                  <div v-for="(rule, index) in selectedNode.properties.node_data.validate_config.rules" :key="index" class="rule-item">
+                    <el-select v-model="rule.type" placeholder="规则类型" style="width: 120px" @change="onValidateRuleTypeChange(rule)">
+                      <el-option label="必填检查" value="required" />
+                      <el-option label="类型检查" value="type" />
+                      <el-option label="范围检查" value="range" />
+                      <el-option label="正则匹配" value="pattern" />
+                      <el-option label="唯一性" value="unique" />
+                    </el-select>
+
+                    <!-- 必填规则 -->
+                    <template v-if="rule.type === 'required'">
+                      <el-input v-model="rule.config.fields_str" placeholder="字段，逗号分隔" style="width: 150px" @blur="rule.config.fields = rule.config.fields_str?.split(',').filter(f => f.trim())" />
+                    </template>
+
+                    <!-- 类型规则 -->
+                    <template v-if="rule.type === 'type'">
+                      <el-input v-model="rule.config.field" placeholder="字段" style="width: 100px" />
+                      <el-select v-model="rule.config.expected_type" style="width: 100px">
+                        <el-option label="字符串" value="string" />
+                        <el-option label="数字" value="number" />
+                        <el-option label="布尔值" value="boolean" />
+                        <el-option label="日期" value="date" />
+                      </el-select>
+                    </template>
+
+                    <!-- 范围规则 -->
+                    <template v-if="rule.type === 'range'">
+                      <el-input v-model="rule.config.field" placeholder="字段" style="width: 80px" />
+                      <el-input-number v-model="rule.config.min" placeholder="最小值" :controls="false" style="width: 70px" />
+                      <span>~</span>
+                      <el-input-number v-model="rule.config.max" placeholder="最大值" :controls="false" style="width: 70px" />
+                    </template>
+
+                    <!-- 正则规则 -->
+                    <template v-if="rule.type === 'pattern'">
+                      <el-input v-model="rule.config.field" placeholder="字段" style="width: 80px" />
+                      <el-input v-model="rule.config.pattern" placeholder="正则表达式" style="width: 150px" />
+                    </template>
+
+                    <!-- 唯一性规则 -->
+                    <template v-if="rule.type === 'unique'">
+                      <el-input v-model="rule.config.fields_str" placeholder="字段，逗号分隔" style="width: 150px" @blur="rule.config.fields = rule.config.fields_str?.split(',').filter(f => f.trim())" />
+                    </template>
+
+                    <el-button type="danger" size="small" link @click="removeValidateRule(index)">×</el-button>
+                  </div>
+                  <el-button size="small" @click="addValidateRule">+ 添加规则</el-button>
+                </div>
+              </el-form-item>
+            </template>
+
+            <!-- data-deliver 节点 -->
+            <template v-if="selectedNode.type === 'data-deliver'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="输入字段">
+                <el-input v-model="selectedNode.properties.node_data.deliver_config.input_field" placeholder="valid_data" />
+              </el-form-item>
+              <el-form-item label="分发目标">
+                <el-select v-model="selectedNode.properties.node_data.deliver_config.target_type" style="width: 100%">
+                  <el-option label="HTTP API" value="api" />
+                  <el-option label="数据库" value="db" />
+                  <el-option label="文件" value="file" />
+                  <el-option label="上下文" value="context" />
+                </el-select>
+              </el-form-item>
+
+              <!-- API 分发 -->
+              <template v-if="selectedNode.properties.node_data.deliver_config.target_type === 'api'">
+                <el-form-item label="URL">
+                  <el-input v-model="selectedNode.properties.node_data.deliver_config.api_config.url" placeholder="https://api.example.com/insert" />
+                </el-form-item>
+                <el-form-item label="方法">
+                  <el-select v-model="selectedNode.properties.node_data.deliver_config.api_config.method" style="width: 100%">
+                    <el-option label="POST" value="POST" />
+                    <el-option label="PUT" value="PUT" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="批量模式">
+                  <el-select v-model="selectedNode.properties.node_data.deliver_config.api_config.batch_mode" style="width: 100%">
+                    <el-option label="逐条发送" value="single" />
+                    <el-option label="一次性发送" value="all" />
+                  </el-select>
+                </el-form-item>
+              </template>
+
+              <!-- 文件分发 -->
+              <template v-if="selectedNode.properties.node_data.deliver_config.target_type === 'file'">
+                <el-form-item label="文件路径">
+                  <el-input v-model="selectedNode.properties.node_data.deliver_config.file_config.file_path" placeholder="/path/to/output.json" />
+                </el-form-item>
+                <el-form-item label="文件类型">
+                  <el-select v-model="selectedNode.properties.node_data.deliver_config.file_config.file_type" style="width: 100%">
+                    <el-option label="JSON" value="json" />
+                    <el-option label="CSV" value="csv" />
+                  </el-select>
+                </el-form-item>
+                <el-form-item label="写入模式">
+                  <el-select v-model="selectedNode.properties.node_data.deliver_config.file_config.mode" style="width: 100%">
+                    <el-option label="覆盖" value="overwrite" />
+                    <el-option label="追加" value="append" />
+                  </el-select>
+                </el-form-item>
+              </template>
+
+              <!-- 上下文分发 -->
+              <template v-if="selectedNode.properties.node_data.deliver_config.target_type === 'context'">
+                <el-form-item label="目标键名">
+                  <el-input v-model="selectedNode.properties.node_data.deliver_config.context_config.target_key" placeholder="final_result" />
+                </el-form-item>
+              </template>
+            </template>
+
             <el-form-item>
               <el-button type="danger" size="small" @click="handleDeleteNode">删除节点</el-button>
             </el-form-item>
@@ -314,7 +586,12 @@ const nodeTypes = [
   { type: 'reply', name: '直接回复', icon: '💬' },
   { type: 'llm-chat', name: 'AI 对话', icon: '🤖' },
   { type: 'knowledge-search', name: '知识库搜索', icon: '📚' },
-  { type: 'condition', name: '条件分支', icon: '🔀' }
+  { type: 'condition', name: '条件分支', icon: '🔀' },
+  { type: 'llm-decision', name: 'LLM 决策', icon: '🧠' },
+  { type: 'data-fetch', name: '数据采集', icon: '📥' },
+  { type: 'data-clean', name: '数据清洗', icon: '🧹' },
+  { type: 'data-validate', name: '数据质检', icon: '✅' },
+  { type: 'data-deliver', name: '数据分发', icon: '📤' },
 ]
 
 let nodeIdCounter = 1
@@ -404,6 +681,45 @@ const getDefaultNodeData = (type) => {
       return {
         condition_type: 'and',
         branches: [{ name: '分支1', conditions: [] }]
+      }
+    case 'llm-decision':
+      return {
+        decision_prompt: '根据用户意图和上下文，选择最合适的处理分支',
+        default_branch: '',
+        branches: []
+      }
+    case 'data-fetch':
+      return {
+        fetch_config: {
+          source_type: 'context',
+          source_config: { source_key: 'raw_data' },
+          output_field: 'fetched_data'
+        }
+      }
+    case 'data-clean':
+      return {
+        clean_config: {
+          input_field: 'fetched_data',
+          output_field: 'cleaned_data',
+          operations: []
+        }
+      }
+    case 'data-validate':
+      return {
+        validate_config: {
+          input_field: 'cleaned_data',
+          output_field: 'valid_data',
+          strict_mode: false,
+          rules: []
+        }
+      }
+    case 'data-deliver':
+      return {
+        deliver_config: {
+          input_field: 'valid_data',
+          target_type: 'context',
+          context_config: { target_key: 'final_result' }
+        }
       }
     default:
       return {}
@@ -662,6 +978,86 @@ const removeBranchKbMapping = (index) => {
   const mappings = selectedNode.value.properties.node_data.branch_kb_mapping || []
   if (mappings[index]) {
     mappings.splice(index, 1)
+  }
+}
+
+// ==================== 数据处理节点相关 ====================
+
+// 清洗操作
+const addCleanOp = () => {
+  if (!selectedNode.value) return
+  const config = selectedNode.value.properties.node_data.clean_config
+  if (!config.operations) config.operations = []
+  config.operations.push({ type: 'dedup', config: {} })
+}
+
+const removeCleanOp = (index) => {
+  if (!selectedNode.value) return
+  const config = selectedNode.value.properties.node_data.clean_config
+  if (config.operations && config.operations[index]) {
+    config.operations.splice(index, 1)
+  }
+}
+
+const onCleanOpTypeChange = (op) => {
+  // 根据操作类型初始化默认配置
+  if (op.type === 'dedup') {
+    op.config = { key_fields: [], key_fields_str: '' }
+  } else if (op.type === 'format_field') {
+    op.config = { field: '', format_type: 'trim' }
+  } else if (op.type === 'remove_field') {
+    op.config = { fields: [], fields_str: '' }
+  } else if (op.type === 'rename_field') {
+    op.config = { mapping: {}, mapping_str: '' }
+  } else if (op.type === 'filter_condition') {
+    op.config = { field: '', operator: 'eq', value: '' }
+  } else if (op.type === 'regex_replace') {
+    op.config = { field: '', pattern: '', replacement: '' }
+  } else if (op.type === 'filter_empty') {
+    op.config = { fields: [], mode: 'any' }
+  }
+}
+
+const parseRenameMapping = (config) => {
+  const mapping = {}
+  const pairs = config.mapping_str.split(',')
+  for (const pair of pairs) {
+    const [oldKey, newKey] = pair.split(':').map(s => s.trim())
+    if (oldKey && newKey) {
+      mapping[oldKey] = newKey
+    }
+  }
+  config.mapping = mapping
+}
+
+// 校验规则
+const addValidateRule = () => {
+  if (!selectedNode.value) return
+  const config = selectedNode.value.properties.node_data.validate_config
+  if (!config.rules) config.rules = []
+  config.rules.push({ type: 'required', config: { fields: [], fields_str: '' } })
+}
+
+const removeValidateRule = (index) => {
+  if (!selectedNode.value) return
+  const config = selectedNode.value.properties.node_data.validate_config
+  if (config.rules && config.rules[index]) {
+    config.rules.splice(index, 1)
+  }
+}
+
+const onValidateRuleTypeChange = (rule) => {
+  // 根据规则类型初始化默认配置
+  if (rule.type === 'required') {
+    rule.config = { fields: [], fields_str: '' }
+  } else if (rule.type === 'type') {
+    rule.config = { field: '', expected_type: 'string' }
+  } else if (rule.type === 'range') {
+    rule.config = { field: '', min: null, max: null }
+  } else if (rule.type === 'pattern') {
+    rule.config = { field: '', pattern: '', message: '格式不正确' }
+  } else if (rule.type === 'unique') {
+    rule.config = { fields: [], fields_str: '' }
   }
 }
 

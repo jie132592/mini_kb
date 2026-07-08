@@ -33,6 +33,7 @@ class Workflow:
         self.nodes = nodes
         self.edges = edges
         self.node_map: Dict[str, Node] = {n.id: n for n in nodes}
+        self.context: Dict[str, Any] = {}  # 全局上下文
         self._build_adjacency()
 
     def _build_adjacency(self):

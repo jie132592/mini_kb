@@ -66,6 +66,14 @@ from app.workflow.engine.nodes.reply import ReplyNode
 from app.workflow.engine.nodes.llm_chat import LLMChatNode
 from app.workflow.engine.nodes.condition import ConditionNode
 from app.workflow.engine.nodes.knowledge_search import KnowledgeSearchNode
+from app.workflow.engine.nodes.llm_decision import LLmDecisionNode
+from app.workflow.engine.nodes.loop import LoopNode
+from app.workflow.engine.nodes.subworkflow import SubWorkflowNode
+from app.workflow.engine.nodes.transform import TransformNode
+from app.workflow.engine.nodes.data_fetch import DataFetchNode
+from app.workflow.engine.nodes.data_clean import DataCleanNode
+from app.workflow.engine.nodes.data_validate import DataValidateNode
+from app.workflow.engine.nodes.data_deliver import DataDeliverNode
 
 __all__ = [
     "INode",
@@ -74,5 +82,13 @@ __all__ = [
     "ReplyNode",
     "LLMChatNode",
     "ConditionNode",
-    "KnowledgeSearchNode"
+    "KnowledgeSearchNode",
+    "LLmDecisionNode",
+    "LoopNode",
+    "SubWorkflowNode",
+    "TransformNode",
+    "DataFetchNode",
+    "DataCleanNode",
+    "DataValidateNode",
+    "DataDeliverNode"
 ]

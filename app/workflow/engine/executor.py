@@ -12,7 +12,8 @@ class WorkflowExecutor:
 
     def __init__(self, workflow: Workflow):
         self.workflow = workflow
-        self.context: Dict[str, Any] = {}
+        # 使用 workflow 的 context，这样全局变量和节点变量可以共享
+        self.context: Dict[str, Any] = workflow.context
         self.node_instances: Dict[str, "INode"] = {}
         self.running_details: Dict[str, Any] = {}
         self.answers: List[str] = []
@@ -116,9 +117,10 @@ class WorkflowExecutor:
 
         # 执行后继节点
         if node_instance.status == 200:
-            if node.type == "condition":
-                branch_name = self.context.get("branch_name")
-                for next_node in self.workflow.get_next_nodes(node.id, branch_name):
+            if node.type in ("condition", "llm-decision"):
+                # llm-decision 返回 branch_id，condition 返回 branch_name
+                branch_id = self.context.get("branch_id") or self.context.get("branch_name")
+                for next_node in self.workflow.get_next_nodes(node.id, branch_id):
                     self._execute_node(next_node)
             else:
                 for next_node in self.workflow.get_next_nodes(node.id):
@@ -144,15 +146,31 @@ class WorkflowExecutor:
             LLMChatNode,
             ConditionNode,
             ReplyNode,
-            KnowledgeSearchNode
+            KnowledgeSearchNode,
+            LLmDecisionNode,
+            LoopNode,
+            SubWorkflowNode,
+            TransformNode,
+            DataFetchNode,
+            DataCleanNode,
+            DataValidateNode,
+            DataDeliverNode
         )
 
         node_classes = {
             "start": StartNode,
             "llm-chat": LLMChatNode,
             "condition": ConditionNode,
+            "llm-decision": LLmDecisionNode,
+            "loop": LoopNode,
+            "sub-workflow": SubWorkflowNode,
+            "transform": TransformNode,
             "reply": ReplyNode,
-            "knowledge-search": KnowledgeSearchNode
+            "knowledge-search": KnowledgeSearchNode,
+            "data-fetch": DataFetchNode,
+            "data-clean": DataCleanNode,
+            "data-validate": DataValidateNode,
+            "data-deliver": DataDeliverNode
         }
 
         return node_classes.get(node_type)
