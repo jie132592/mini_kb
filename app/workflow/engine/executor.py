@@ -154,7 +154,11 @@ class WorkflowExecutor:
             DataFetchNode,
             DataCleanNode,
             DataValidateNode,
-            DataDeliverNode
+            DataDeliverNode,
+            TestGeneratorNode,
+            TestExecutorNode,
+            TestAnalyzerNode,
+            TestReporterNode
         )
 
         node_classes = {
@@ -170,7 +174,11 @@ class WorkflowExecutor:
             "data-fetch": DataFetchNode,
             "data-clean": DataCleanNode,
             "data-validate": DataValidateNode,
-            "data-deliver": DataDeliverNode
+            "data-deliver": DataDeliverNode,
+            "test-generator": TestGeneratorNode,
+            "test-executor": TestExecutorNode,
+            "test-analyzer": TestAnalyzerNode,
+            "test-reporter": TestReporterNode
         }
 
         return node_classes.get(node_type)

@@ -74,6 +74,10 @@ from app.workflow.engine.nodes.data_fetch import DataFetchNode
 from app.workflow.engine.nodes.data_clean import DataCleanNode
 from app.workflow.engine.nodes.data_validate import DataValidateNode
 from app.workflow.engine.nodes.data_deliver import DataDeliverNode
+from app.workflow.engine.nodes.test_generator import TestGeneratorNode
+from app.workflow.engine.nodes.test_executor import TestExecutorNode
+from app.workflow.engine.nodes.test_analyzer import TestAnalyzerNode
+from app.workflow.engine.nodes.test_reporter import TestReporterNode
 
 __all__ = [
     "INode",
@@ -90,5 +94,9 @@ __all__ = [
     "DataFetchNode",
     "DataCleanNode",
     "DataValidateNode",
-    "DataDeliverNode"
+    "DataDeliverNode",
+    "TestGeneratorNode",
+    "TestExecutorNode",
+    "TestAnalyzerNode",
+    "TestReporterNode"
 ]

@@ -515,6 +515,111 @@
               </template>
             </template>
 
+            <!-- test-generator 节点 -->
+            <template v-if="selectedNode.type === 'test-generator'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="生成类型">
+                <el-select v-model="selectedNode.properties.node_data.test_config.target_type" style="width: 100%">
+                  <el-option label="基于工作流" value="workflow" />
+                  <el-option label="基于 API" value="api" />
+                  <el-option label="自然语言描述" value="llm" />
+                </el-select>
+              </el-form-item>
+
+              <template v-if="selectedNode.properties.node_data.test_config.target_type === 'workflow'">
+                <el-form-item label="工作流名称">
+                  <el-input v-model="selectedNode.properties.node_data.test_config.target_content.name" placeholder="工作流名称" />
+                </el-form-item>
+                <el-form-item label="节点类型">
+                  <el-input v-model="selectedNode.properties.node_data.test_config.target_content.nodes_str" placeholder="用逗号分隔，如：start,llm-chat,reply" @blur="parseNodesStr" />
+                </el-form-item>
+              </template>
+
+              <template v-if="selectedNode.properties.node_data.test_config.target_type === 'llm'">
+                <el-form-item label="描述文本">
+                  <el-input v-model="selectedNode.properties.node_data.test_config.target_content.text" type="textarea" :rows="3" placeholder="描述需要测试的功能" />
+                </el-form-item>
+              </template>
+
+              <el-form-item label="最大用例数">
+                <el-input-number v-model="selectedNode.properties.node_data.test_config.max_cases" :min="1" :max="50" />
+              </el-form-item>
+              <el-form-item label="输出字段">
+                <el-input v-model="selectedNode.properties.node_data.test_config.output_field" placeholder="test_cases" />
+              </el-form-item>
+            </template>
+
+            <!-- test-executor 节点 -->
+            <template v-if="selectedNode.type === 'test-executor'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="测试用例字段">
+                <el-input v-model="selectedNode.properties.node_data.executor_config.test_cases_field" placeholder="test_cases" />
+              </el-form-item>
+              <el-form-item label="输出字段">
+                <el-input v-model="selectedNode.properties.node_data.executor_config.output_field" placeholder="test_results" />
+              </el-form-item>
+              <el-form-item label="执行模式">
+                <el-select v-model="selectedNode.properties.node_data.executor_config.exec_mode" style="width: 100%">
+                  <el-option label="模拟执行" value="mock" />
+                  <el-option label="真实执行" value="real" />
+                  <el-option label="工作流执行" value="workflow" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="优先级过滤">
+                <el-checkbox-group v-model="selectedNode.properties.node_data.executor_config.priority_filter">
+                  <el-checkbox label="high" />
+                  <el-checkbox label="medium" />
+                  <el-checkbox label="low" />
+                </el-checkbox-group>
+              </el-form-item>
+            </template>
+
+            <!-- test-analyzer 节点 -->
+            <template v-if="selectedNode.type === 'test-analyzer'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="测试结果字段">
+                <el-input v-model="selectedNode.properties.node_data.analyzer_config.test_results_field" placeholder="test_results" />
+              </el-form-item>
+              <el-form-item label="输出字段">
+                <el-input v-model="selectedNode.properties.node_data.analyzer_config.output_field" placeholder="analysis_result" />
+              </el-form-item>
+              <el-form-item label="启用 LLM 分析">
+                <el-switch v-model="selectedNode.properties.node_data.analyzer_config.use_llm_analysis" />
+              </el-form-item>
+            </template>
+
+            <!-- test-reporter 节点 -->
+            <template v-if="selectedNode.type === 'test-reporter'">
+              <el-form-item label="名称">
+                <el-input v-model="selectedNode.properties.node_data.name" placeholder="节点名称" />
+              </el-form-item>
+              <el-form-item label="测试结果字段">
+                <el-input v-model="selectedNode.properties.node_data.reporter_config.test_results_field" placeholder="test_results" />
+              </el-form-item>
+              <el-form-item label="分析结果字段">
+                <el-input v-model="selectedNode.properties.node_data.reporter_config.analysis_field" placeholder="analysis_result" />
+              </el-form-item>
+              <el-form-item label="报告格式">
+                <el-select v-model="selectedNode.properties.node_data.reporter_config.format" style="width: 100%">
+                  <el-option label="JSON" value="json" />
+                  <el-option label="HTML" value="html" />
+                  <el-option label="Markdown" value="markdown" />
+                </el-select>
+              </el-form-item>
+              <el-form-item label="输出目录">
+                <el-input v-model="selectedNode.properties.node_data.reporter_config.output_dir" placeholder="/tmp/test_reports" />
+              </el-form-item>
+              <el-form-item label="输出字段">
+                <el-input v-model="selectedNode.properties.node_data.reporter_config.output_field" placeholder="test_report" />
+              </el-form-item>
+            </template>
+
             <el-form-item>
               <el-button type="danger" size="small" @click="handleDeleteNode">删除节点</el-button>
             </el-form-item>
@@ -592,6 +697,10 @@ const nodeTypes = [
   { type: 'data-clean', name: '数据清洗', icon: '🧹' },
   { type: 'data-validate', name: '数据质检', icon: '✅' },
   { type: 'data-deliver', name: '数据分发', icon: '📤' },
+  { type: 'test-generator', name: '测试生成', icon: '🧪' },
+  { type: 'test-executor', name: '测试执行', icon: '⚙️' },
+  { type: 'test-analyzer', name: '测试分析', icon: '🔍' },
+  { type: 'test-reporter', name: '测试报告', icon: '📊' },
 ]
 
 let nodeIdCounter = 1
@@ -719,6 +828,42 @@ const getDefaultNodeData = (type) => {
           input_field: 'valid_data',
           target_type: 'context',
           context_config: { target_key: 'final_result' }
+        }
+      }
+    case 'test-generator':
+      return {
+        test_config: {
+          target_type: 'workflow',
+          target_content: { name: '', nodes: [], nodes_str: '' },
+          output_field: 'test_cases',
+          max_cases: 20
+        }
+      }
+    case 'test-executor':
+      return {
+        executor_config: {
+          test_cases_field: 'test_cases',
+          output_field: 'test_results',
+          exec_mode: 'mock',
+          priority_filter: []
+        }
+      }
+    case 'test-analyzer':
+      return {
+        analyzer_config: {
+          test_results_field: 'test_results',
+          output_field: 'analysis_result',
+          use_llm_analysis: true
+        }
+      }
+    case 'test-reporter':
+      return {
+        reporter_config: {
+          test_results_field: 'test_results',
+          analysis_field: 'analysis_result',
+          output_field: 'test_report',
+          format: 'json',
+          output_dir: '/tmp/test_reports'
         }
       }
     default:
@@ -1059,6 +1204,14 @@ const onValidateRuleTypeChange = (rule) => {
   } else if (rule.type === 'unique') {
     rule.config = { fields: [], fields_str: '' }
   }
+}
+
+// 测试生成器节点
+const parseNodesStr = () => {
+  if (!selectedNode.value) return
+  const nodesStr = selectedNode.value.properties.node_data.test_config.target_content.nodes_str || ''
+  const types = nodesStr.split(',').map(s => s.trim()).filter(s => s)
+  selectedNode.value.properties.node_data.test_config.target_content.nodes = types.map(t => ({ type: t }))
 }
 
 const handleSave = async () => {
